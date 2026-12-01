@@ -1,21 +1,28 @@
-# Dotfile
+# dotfiles (`~/.config`)
 
-## Description
+In-place XDG `~/.config` configuration for macOS & Linux (zero symlinks, plain Git).
 
-This is V1nci's personal dotfile configuration.
+## Quick Init (One Command)
 
-Author: V1nci
-Email: Jsamael1106@gmail.com
+```bash
+curl -fsSL https://raw.githubusercontent.com/coldinke/dotfile/main/init.sh | bash
+```
+> SSH / Private repo: `curl -fsSL https://raw.githubusercontent.com/coldinke/dotfile/main/init.sh | DOTFILES_REPO=git@github.com:coldinke/dotfile.git bash`
 
-This dotfile contains personal configurations for various development tools used by V1nci, including Vim, shell and other utilities.
+## Daily Sync
 
-## Tools
+```bash
+git -C ~/.config pull --rebase   # Pull updates
+git -C ~/.config status          # Audit local changes
+```
 
-- vim
-- zsh
-- tmux
-- git
+## Tracked Configs & Local Overrides
 
-## Configuration
+`.gitignore` ignores everything (`/*`) except whitelisted files. Machine/work overrides stay untracked:
 
-
+- **Git**: `git/config`, `git/ignore` · local/work: `~/.gitconfig`, `~/.gitconfig-work`
+- **Zsh**: `zsh/.zshrc`, `zsh/.zprofile` · local/work: `zsh/local.zsh`
+- **Fish**: `fish/config.fish` · local/work: `fish/local.fish`
+- **Tmux**: `tmux/tmux.conf` (`tssh <host>` to connect, `F12` passthrough) · local: `tmux/local.conf`
+- **Ghostty**: `ghostty/config` · local: `ghostty/local`
+- **Vim**: `vim/vimrc` · local: `vim/local.vim`
