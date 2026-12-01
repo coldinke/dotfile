@@ -1,0 +1,6 @@
+# Default bat behavior
+--theme="Catppuccin Macchiato"
+--style="numbers,header,grid"
+--paging="auto"
+--pager="less -FR"
+--tabs=2

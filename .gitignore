@@ -59,3 +59,11 @@ atuin/*
 !windows/
 windows/*
 !windows/Microsoft.PowerShell_profile.ps1
+
+# bat configuration and themes
+!bat/
+bat/*
+!bat/config
+!bat/themes/
+bat/themes/*
+!bat/themes/*.tmTheme
