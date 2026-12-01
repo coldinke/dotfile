@@ -23,6 +23,8 @@ vim/*
 zsh/*
 !zsh/.zshrc
 !zsh/.zprofile
+!zsh/functions.zsh
+!zsh/fzf.zsh
 
 # 4. Fish (company conf.d, private server functions, fish_variables, and Fisher plugins remain ignored)
 !fish/

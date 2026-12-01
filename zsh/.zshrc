@@ -8,6 +8,12 @@ fi
 export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
 
 export ZSH_HOME="${ZDOTDIR:-$HOME/.config/zsh}"
+if [[ -d /Applications/Ghostty.app/Contents/Resources/terminfo ]]; then
+    if [[ :${TERMINFO_DIRS:-}: != *:/Applications/Ghostty.app/Contents/Resources/terminfo:* ]]; then
+        export TERMINFO_DIRS="/Applications/Ghostty.app/Contents/Resources/terminfo:${TERMINFO_DIRS:-}"
+    fi
+fi
+source "$ZSH_HOME/functions.zsh"
 export ZSH="$ZSH_HOME/.oh-my-zsh"
 export ZSH_CUSTOM="$ZSH_HOME/custom"
 
@@ -32,7 +38,10 @@ fi
 
 # Fuzzy finder (Ctrl+T files, Alt+C dirs), structured history (Ctrl+R), and smart jump (z)
 # Order matters: load fzf first so Atuin overrides Ctrl+R when present; falls back to fzf Ctrl+R otherwise.
-command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
+if command -v fzf >/dev/null 2>&1; then
+    source "$ZSH_HOME/fzf.zsh"
+    source <(fzf --zsh)
+fi
 command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh --disable-up-arrow)"
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 
