@@ -84,4 +84,9 @@ set completeopt=menuone,noinsert,noselect
 colorscheme gruvbox
 set background=dark
 
+# Optional machine-local overrides (ignored by Git)
+if filereadable(expand('~/.config/vim/local.vim'))
+    execute 'source ' .. fnameescape(expand('~/.config/vim/local.vim'))
+endif
+
 
