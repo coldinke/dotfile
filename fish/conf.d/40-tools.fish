@@ -14,12 +14,3 @@ set -l conda_fish /opt/homebrew/Caskroom/miniconda/base/etc/fish/conf.d/conda.fi
 if test -f "$conda_fish"
     source "$conda_fish"
 end
-
-# pnpm
-if test -d "$HOME/Library/pnpm"
-    set -gx PNPM_HOME "$HOME/Library/pnpm"
-    fish_add_path -g "$PNPM_HOME"
-else if test -d "$HOME/.local/share/pnpm"
-    set -gx PNPM_HOME "$HOME/.local/share/pnpm"
-    fish_add_path -g "$PNPM_HOME"
-end

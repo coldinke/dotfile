@@ -1,0 +1,25 @@
+#!/bin/sh
+# "on" emits the two validated URLs for the calling shell to export.
+usage='Usage: proxy | proxy on PORT [SOCKS_PORT] | proxy off'
+port_number() {
+    case "$1" in ''|*[!0-9]*) return 1 ;; esac
+    number=$(printf '%s' "$1" | sed 's/^0*//')
+    [ -n "$number" ] && [ "${#number}" -le 5 ] && [ "$number" -le 65535 ] || return 1
+    printf '%s\n' "$number"
+}
+case "${1:-}" in
+    on)
+        if [ "$#" -lt 2 ] || [ "$#" -gt 3 ] || ! http=$(port_number "$2"); then
+            echo "$usage" >&2
+            exit 2
+        fi
+        socks=$(port_number "${3-$((http + 1))}") || {
+            echo 'SOCKS_PORT must be between 1 and 65535' >&2
+            exit 2
+        }
+        printf 'http://127.0.0.1:%s\nsocks5://127.0.0.1:%s\n' "$http" "$socks"
+        ;;
+    '') printf 'HTTP: %s\nHTTPS: %s\nSOCKS5: %s\n' "${http_proxy:-(not set)}" "${https_proxy:-(not set)}" "${all_proxy:-(not set)}" ;;
+    help) echo "$usage" ;;
+    *) echo "$usage" >&2; exit 2 ;;
+esac

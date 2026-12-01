@@ -1,0 +1,8 @@
+#!/bin/sh
+ref=$(git for-each-ref --sort=-committerdate --format='%(if)%(symref)%(then)%(else)%(refname)%(end)' refs/heads refs/remotes |
+    sed '/^$/d' | fzf --preview 'git log --oneline -10 {} --') || exit $?
+if [ "${ref#refs/heads/}" != "$ref" ]; then
+    git switch -- "${ref#refs/heads/}"
+else
+    git switch --track -- "$ref"
+fi

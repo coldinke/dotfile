@@ -1,0 +1,8 @@
+#!/bin/sh
+if command -v bat >/dev/null 2>&1; then
+    set -- --preview 'bat -n --color=always -- {}'
+else
+    set --
+fi
+file=$(fzf "$@") || exit $?
+exec "${EDITOR:-vim}" -- "$file"

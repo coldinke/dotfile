@@ -24,7 +24,6 @@ zsh/*
 !zsh/.zshrc
 !zsh/.zprofile
 !zsh/functions.zsh
-!zsh/fzf.zsh
 
 # 4. Fish (company conf.d, private server functions, fish_variables, and Fisher plugins remain ignored)
 !fish/
@@ -33,11 +32,10 @@ fish/*
 !fish/fish_plugins
 !fish/conf.d/
 fish/conf.d/*
-!fish/conf.d/10-alias.fish
 !fish/conf.d/20-env.fish
 !fish/conf.d/30-path.fish
 !fish/conf.d/40-tools.fish
-!fish/conf.d/60-android.fish
+!fish/conf.d/35-shared.fish
 !fish/functions/
 fish/functions/*
 !fish/functions/proxy.fish
@@ -83,3 +81,19 @@ kitty/themes/*
 !kitty/themes/catppuccin/
 kitty/themes/catppuccin/*
 !kitty/themes/catppuccin/*.conf
+
+# Shared Fish/Zsh defaults and user commands
+!shell/
+shell/*
+!shell/common
+!shell/proxy
+!shell/bin/
+shell/bin/*
+!shell/bin/fe
+!shell/bin/fco
+!shell/bin/tssh
+
+!tests/
+tests/*
+!tests/shell_parity.py
+!tests/shell_terminal.py

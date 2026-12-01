@@ -1,0 +1,48 @@
+# Sourced by both Fish and Zsh. Keep this file in their shared syntax.
+# The shell-specific loader supplies dotfiles_path and dotfiles_default.
+dotfiles_default GOPATH "$HOME/go"
+dotfiles_path "$HOME/bin"
+dotfiles_path "$HOME/.local/bin"
+dotfiles_path "$HOME/.cargo/bin"
+dotfiles_path "$GOPATH/bin"
+dotfiles_path "$HOME/.orbstack/bin"
+dotfiles_path "$HOME/.antigravity/antigravity/bin"
+test -d "$HOME/Library/pnpm" && dotfiles_default PNPM_HOME "$HOME/Library/pnpm"
+test -d "$HOME/.local/share/pnpm" && dotfiles_default PNPM_HOME "$HOME/.local/share/pnpm"
+test -n "$PNPM_HOME" && dotfiles_path "$PNPM_HOME"
+test -d "$HOME/Library/Android/sdk" && dotfiles_default ANDROID_HOME "$HOME/Library/Android/sdk"
+test -d "$HOME/Android/Sdk" && dotfiles_default ANDROID_HOME "$HOME/Android/Sdk"
+test -n "$ANDROID_HOME" && dotfiles_path "$ANDROID_HOME/platform-tools"
+test -n "$ANDROID_HOME" && dotfiles_path "$ANDROID_HOME/emulator"
+test -n "$ANDROID_HOME" && dotfiles_path "$ANDROID_HOME/cmdline-tools/latest/bin"
+dotfiles_path "$dotfiles_root/shell/bin"
+
+export EDITOR=vim
+test -n "$SSH_CONNECTION" && command -v nvim >/dev/null && export EDITOR=nvim
+
+alias ..='cd ..'
+alias lcurl='curl --noproxy localhost'
+command -v pyenv >/dev/null && alias penv=pyenv
+alias ll='ls -al'
+command -v bat >/dev/null && alias cat='bat --paging=never --style=plain'
+command -v eza >/dev/null && alias ls='eza --icons'
+command -v eza >/dev/null && alias ll='eza -la --icons --git'
+command -v eza >/dev/null && alias lt='eza --tree --level=2 --icons'
+command -v dust >/dev/null && alias du=dust
+command -v duf >/dev/null && alias df=duf
+
+alias gl='git pull --prune'
+alias gp='git push origin HEAD'
+alias gc='git commit'
+alias gca='git commit -a'
+alias gco='git checkout'
+alias gb='git branch'
+alias glog="git log --graph --pretty=format:'%Cred%h%Creset %an: %s - %Creset %C(yellow)%d%Creset %Cgreen(%cr)%Creset' --abbrev-commit --date=relative"
+alias gd='git diff --color | sed "s/^\([^-+ ]*\)[-+ ]/\1/" | less -r'
+
+command -v fd >/dev/null && dotfiles_default FZF_DEFAULT_COMMAND 'fd --type f --hidden --follow --exclude .git'
+command -v fd >/dev/null && dotfiles_default FZF_CTRL_T_COMMAND "$FZF_DEFAULT_COMMAND"
+command -v fd >/dev/null && dotfiles_default FZF_ALT_C_COMMAND 'fd --type d --hidden --follow --exclude .git'
+dotfiles_default FZF_DEFAULT_OPTS '--height=40% --layout=reverse --border=rounded'
+command -v bat >/dev/null && dotfiles_default FZF_CTRL_T_OPTS "--preview 'bat -n --color=always -- {}'"
+command -v tree >/dev/null && dotfiles_default FZF_ALT_C_OPTS "--preview 'tree -C -- {} | head -50'"

@@ -1,21 +1,20 @@
-# fish automatically loads modular snippets from ~/.config/fish/conf.d/*.fish
-# Keep this file as a lightweight cross-platform entrypoint.
-
-# Connect to remote host (e.g. via Tailscale) and attach/create tmux session
-function tssh --description "SSH into host and attach or create tmux session"
-    if test (count $argv) -lt 1
-        echo "Usage: tssh <host> [session-name]" >&2
-        return 1
-    end
-    set -l host $argv[1]
-    set -l session "main"
-    if test (count $argv) -ge 2
-        set session $argv[2]
-    end
-    ssh -t "$host" "tmux new-session -A -s $session"
+function mkcd
+    mkdir -p -- "$argv[1]"; and builtin cd -- "$argv[1]"
 end
 
-# Machine-local & work overrides (ignored by Git)
-if test -f "$HOME/.config/fish/local.fish"
-    source "$HOME/.config/fish/local.fish"
+if status is-interactive
+    function fish_prompt
+        set -l directory (path basename "$PWD")
+        test "$PWD" = "$HOME"; and set directory '~'
+        printf '%s%s%s > ' (set_color green) "$directory" (set_color normal)
+    end
+    function fish_right_prompt
+        set -l branch (command git symbolic-ref --quiet --short HEAD 2>/dev/null); or return
+        printf '%s(%s)%s' (set_color magenta) "$branch" (set_color normal)
+    end
+end
+
+# Machine-local overrides load after the shared defaults.
+if test -f "$__fish_config_dir/local.fish"
+    source "$__fish_config_dir/local.fish"
 end
