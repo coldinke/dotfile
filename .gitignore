@@ -28,6 +28,14 @@ zsh/*
 !fish/
 fish/*
 !fish/config.fish
+!fish/fish_plugins
+!fish/conf.d/
+fish/conf.d/*
+!fish/conf.d/10-alias.fish
+!fish/conf.d/20-env.fish
+!fish/conf.d/30-path.fish
+!fish/conf.d/40-tools.fish
+!fish/conf.d/60-android.fish
 !fish/functions/
 fish/functions/*
 !fish/functions/proxy.fish
