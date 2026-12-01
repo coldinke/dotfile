@@ -43,6 +43,18 @@ else
     export EDITOR='vim'
 fi
 
+# Modern CLI replacements (graceful fallback on minimal machines)
+command -v bat >/dev/null 2>&1 && alias cat="bat --paging=never --style=plain"
+if command -v eza >/dev/null 2>&1; then
+    alias ls="eza --icons"
+    alias ll="eza -la --icons --git"
+    alias lt="eza --tree --level=2 --icons"
+else
+    alias ll="ls -al"
+fi
+command -v dust >/dev/null 2>&1 && alias du="dust"
+command -v duf >/dev/null 2>&1 && alias df="duf"
+
 # Connect to remote host (e.g. via Tailscale) and attach/create tmux session
 tssh() {
     if [[ $# -lt 1 ]]; then
