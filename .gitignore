@@ -2,9 +2,10 @@
 # This prevents caches, tokens, plugin repos, and unlisted apps from ever entering Git.
 /*
 
-# Repository metadata
+# Repository metadata & bootstrap entrypoint
 !.gitignore
 !README.md
+!init.sh
 
 # 1. Git (shared XDG base config & global ignore; local/work overrides live in ~/.gitconfig)
 !git/
