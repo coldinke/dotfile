@@ -1,5 +1,5 @@
 # Shell integration
-shell-integration = fish
+shell-integration = detect
 
 # Theme
 theme = Zenwritten Dark
@@ -48,4 +48,5 @@ quick-terminal-animation-duration = 0.15
 #keybind = super+ctrl+l=resize_split:right,20
 
 # Optional machine-local overrides (e.g. per-display font-size; ignored by Git, skipped if absent)
+config-file = ?selected-shell
 config-file = ?local

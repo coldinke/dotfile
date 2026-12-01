@@ -9,6 +9,18 @@ curl -fsSL https://raw.githubusercontent.com/coldinke/dotfile/main/init.sh | bas
 ```
 > SSH / Private repo: `curl -fsSL https://raw.githubusercontent.com/coldinke/dotfile/main/init.sh | DOTFILES_REPO=git@github.com:coldinke/dotfile.git bash`
 
+### Choose Fish or Zsh
+
+In a terminal, the installer prompts for `fish` or `zsh`. Press Enter to keep your current settings. For unattended runs, omit the choice to keep the current settings, or set `DOTFILES_SHELL=fish` or `DOTFILES_SHELL=zsh`. You can also pass the choice explicitly:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/coldinke/dotfile/main/init.sh | bash -s -- --shell fish
+```
+
+Install the chosen shell first. The installer runs `chsh` for the current account and may request a password. If the executable is missing from `/etc/shells`, it uses `sudo` to register it. Both sets of dotfiles stay installed. Ghostty and tmux read machine-local selections, followed by your own local overrides.
+
+Start a new login session for the account change. Reload Ghostty and open a new terminal. For an existing tmux server, run `tmux source-file "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"` and open a new pane.
+
 ## Daily Sync
 
 ```bash
