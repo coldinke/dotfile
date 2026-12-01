@@ -1,0 +1,19 @@
+# Offline, security-hardened local Atuin configuration
+# History database lives outside ~/.config at ~/.local/share/atuin/history.db
+
+# Strictly local-only: never sync command history over the network or ping for updates
+auto_sync = false
+update_check = false
+
+# Automatically skip recording commands containing API keys / tokens / secrets
+secrets_filter = true
+
+# Press Enter to place command onto prompt for review/editing instead of executing immediately
+enter_accept = false
+
+# Search & UI preferences
+search_mode = "fuzzy"
+filter_mode = "global"
+filter_mode_shell_up_key_binding = "directory"
+style = "compact"
+inline_height = 20

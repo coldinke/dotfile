@@ -39,7 +39,12 @@ ghostty/*
 tmux/*
 !tmux/tmux.conf
 
-# 7. Windows placeholder
+# 7. Atuin (strictly local offline config; runtime/session files remain ignored)
+!atuin/
+atuin/*
+!atuin/config.toml
+
+# 8. Windows placeholder
 !windows/
 windows/*
 !windows/Microsoft.PowerShell_profile.ps1
