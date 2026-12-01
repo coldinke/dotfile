@@ -67,3 +67,17 @@ bat/*
 !bat/themes/
 bat/themes/*
 !bat/themes/*.tmTheme
+
+# Kitty configuration, kittens, icon and themes
+!kitty/
+kitty/*
+!kitty/kitty.conf
+!kitty/keymap.py
+!kitty/window.py
+!kitty/kitty.app.icns
+!kitty/themes/
+kitty/themes/*
+!kitty/themes/dracula.conf
+!kitty/themes/catppuccin/
+kitty/themes/catppuccin/*
+!kitty/themes/catppuccin/*.conf
