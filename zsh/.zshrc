@@ -30,8 +30,11 @@ if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
     source "$ZSH/oh-my-zsh.sh"
 fi
 
-# Initialize Starship prompt if installed
-command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
+# Fuzzy finder (Ctrl+T files, Alt+C dirs), structured history (Ctrl+R), and smart jump (z)
+# Order matters: load fzf first so Atuin overrides Ctrl+R when present; falls back to fzf Ctrl+R otherwise.
+command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
+command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh --disable-up-arrow)"
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 
 # Preferred editor for local and remote sessions
 if [[ -n "${SSH_CONNECTION:-}" ]] && command -v nvim >/dev/null 2>&1; then
