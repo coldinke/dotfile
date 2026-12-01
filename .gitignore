@@ -1,0 +1,44 @@
+# Deny-by-default: ignore everything in ~/.config unless explicitly whitelisted below.
+# This prevents caches, tokens, plugin repos, and unlisted apps from ever entering Git.
+/*
+
+# Repository metadata
+!.gitignore
+!README.md
+
+# 1. Git (shared XDG base config & global ignore; local/work overrides live in ~/.gitconfig)
+!git/
+git/*
+!git/config
+!git/ignore
+
+# 2. Vim (Vim 9.1+ native XDG vimrc; local.vim remains ignored)
+!vim/
+vim/*
+!vim/vimrc
+
+# 3. Zsh (ZDOTDIR=~/.config/zsh; .oh-my-zsh/, history, zcompdump, and local.zsh remain ignored)
+!zsh/
+zsh/*
+!zsh/.zshrc
+!zsh/.zprofile
+
+# 4. Fish (fish_variables, functions, completions, and local.fish remain ignored)
+!fish/
+fish/*
+!fish/config.fish
+
+# 5. Ghostty (local override file ~/.config/ghostty/local remains ignored)
+!ghostty/
+ghostty/*
+!ghostty/config
+
+# 6. Tmux (plugins/, resurrect/, and local.conf remain ignored)
+!tmux/
+tmux/*
+!tmux/tmux.conf
+
+# 7. Windows placeholder
+!windows/
+windows/*
+!windows/Microsoft.PowerShell_profile.ps1
