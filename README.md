@@ -1,8 +1,8 @@
 # dotfiles (`~/.config`)
 
-In-place XDG `~/.config` configuration for macOS & Linux (zero symlinks, plain Git).
+In-place XDG `~/.config` configuration for macOS & Linux.
 
-## Quick Init (One Command)
+## Quick Init 
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/coldinke/dotfile/main/init.sh | bash
@@ -26,3 +26,4 @@ git -C ~/.config status          # Audit local changes
 - **Tmux**: `tmux/tmux.conf` (`tssh <host>` to connect, `F12` passthrough) · local: `tmux/local.conf`
 - **Ghostty**: `ghostty/config` · local: `ghostty/local`
 - **Vim**: `vim/vimrc` · local: `vim/local.vim`
+- **Atuin**: `atuin/config.toml` (offline local history; `Ctrl+R`)
