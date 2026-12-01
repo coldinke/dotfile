@@ -1,11 +1,21 @@
 # shortcuts
 alias .. "cd .."
-alias ll "ls -al"
 command -q pyenv; and alias penv pyenv
 alias lcurl "curl --noproxy localhost"
 
-# modern tooling
-# alias cat bat
+# modern CLI replacements (with graceful fallback on minimal machines)
+if command -q bat
+    alias cat "bat --paging=never --style=plain"
+end
+
+if command -q eza
+    alias ls "eza --icons"
+    alias ll "eza -la --icons --git"
+    alias lt "eza --tree --level=2 --icons"
+else
+    alias ll "ls -al"
+end
+
 command -q dust; and alias du dust
 command -q duf; and alias df duf
 
@@ -18,8 +28,3 @@ alias gc 'git commit'
 alias gca 'git commit -a'
 alias gco 'git checkout'
 alias gb 'git branch'
-
-# Deprecated
-## alias ls eza
-## alias vim nvim
-## alias cd z
