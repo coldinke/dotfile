@@ -24,10 +24,13 @@ zsh/*
 !zsh/.zshrc
 !zsh/.zprofile
 
-# 4. Fish (fish_variables, functions, completions, and local.fish remain ignored)
+# 4. Fish (company conf.d, private server functions, fish_variables, and Fisher plugins remain ignored)
 !fish/
 fish/*
 !fish/config.fish
+!fish/functions/
+fish/functions/*
+!fish/functions/proxy.fish
 
 # 5. Ghostty (local override file ~/.config/ghostty/local remains ignored)
 !ghostty/
