@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editor temporary files
+*~
+*.swp
+*.swo
+
+# Local AI / IDE credentials & settings
+**/.claude/settings.local.json

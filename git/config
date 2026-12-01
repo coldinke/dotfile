@@ -1,0 +1,9 @@
+[user]
+	name = vinc1
+	email = vinici1106@gmail.com
+
+[init]
+	defaultBranch = main
+
+[core]
+	autocrlf = input
