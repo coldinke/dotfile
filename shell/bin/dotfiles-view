@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+
+case ${1-} in
+    cat) viewer=bat ;;
+    du)  viewer=dust ;;
+    df)  viewer=duf ;;
+    *)   echo '[dotfiles] usage: dotfiles-view {cat|du|df} [argument ...]' >&2; exit 2 ;;
+esac
+utility=$1
+shift
+
+if [ ! -t 1 ] || ! command -v "$viewer" >/dev/null; then
+    exec "$utility" "$@"
+fi
+
+# Options, including clustered flags and the -- delimiter, use native semantics.
+for arg do
+    case $arg in
+        -*) exec "$utility" "$@" ;;
+    esac
+done
+
+if [ "$utility" = cat ]; then
+    if [ "$#" -eq 0 ] || [ ! -t 0 ]; then
+        exec cat "$@"
+    fi
+    exec "$viewer" --paging=never --style=plain -- "$@"
+fi
+
+exec "$viewer" "$@"

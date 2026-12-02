@@ -1,0 +1,25 @@
+# Canonical alias registry shared by Fish and Zsh via dotfiles_alias.
+# Rule: only simple command prefixes belong here so arguments append identically.
+# Interactive workflows and standalone commands live in shell/bin/.
+
+dotfiles_alias .. 'cd ..'
+dotfiles_alias lcurl 'curl --noproxy localhost,127.0.0.1,::1'
+
+# Directory listings: long by default for ll/la, with hidden entries only for la.
+dotfiles_alias ll 'ls -l'
+dotfiles_alias la 'ls -lA'
+command -v tree >/dev/null && dotfiles_alias lt 'tree -L 2'
+command -v eza >/dev/null && dotfiles_alias ls 'eza --icons'
+command -v eza >/dev/null && dotfiles_alias ll 'eza -l --icons --git'
+command -v eza >/dev/null && dotfiles_alias la 'eza -la --icons --git'
+command -v eza >/dev/null && dotfiles_alias lt 'eza --tree --level=2 --icons'
+
+# File contents and disk usage: keep native flags and pipeline output.
+dotfiles_alias cat 'dotfiles-view cat'
+dotfiles_alias du 'dotfiles-view du'
+dotfiles_alias df 'dotfiles-view df'
+
+# Git shortcuts (gd and fco are also available outside interactive shells)
+dotfiles_alias gl 'git pull'
+dotfiles_alias gp 'git -c push.default=current -c push.autoSetupRemote=true push'
+dotfiles_alias glog "git log --graph --pretty=format:'%Cred%h%Creset %an: %s - %Creset %C(yellow)%d%Creset %Cgreen(%cr)%Creset' --abbrev-commit --date=relative"

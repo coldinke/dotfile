@@ -5,8 +5,11 @@ end
 function dotfiles_default
     set -q $argv[1]; or set -gx $argv[1] "$argv[2]"
 end
+function dotfiles_alias
+    alias "$argv[1]" "$argv[2]"
+end
 source "$dotfiles_root/shell/common"
-functions --erase dotfiles_path dotfiles_default
+functions --erase dotfiles_path dotfiles_default dotfiles_alias
 
 # SDKMAN initializes Zsh natively. Expose the same selected binaries in Fish.
 set -q SDKMAN_DIR; or set -gx SDKMAN_DIR "$HOME/.sdkman"

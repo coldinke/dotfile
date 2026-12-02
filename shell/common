@@ -1,5 +1,5 @@
 # Sourced by both Fish and Zsh. Keep this file in their shared syntax.
-# The shell-specific loader supplies dotfiles_path and dotfiles_default.
+# The shell-specific loader supplies dotfiles_path, dotfiles_default, and dotfiles_alias.
 dotfiles_default GOPATH "$HOME/go"
 dotfiles_path "$HOME/bin"
 dotfiles_path "$HOME/.local/bin"
@@ -20,25 +20,7 @@ dotfiles_path "$dotfiles_root/shell/bin"
 export EDITOR=vim
 test -n "$SSH_CONNECTION" && command -v nvim >/dev/null && export EDITOR=nvim
 
-alias ..='cd ..'
-alias lcurl='curl --noproxy localhost'
-command -v pyenv >/dev/null && alias penv=pyenv
-alias ll='ls -al'
-command -v bat >/dev/null && alias cat='bat --paging=never --style=plain'
-command -v eza >/dev/null && alias ls='eza --icons'
-command -v eza >/dev/null && alias ll='eza -la --icons --git'
-command -v eza >/dev/null && alias lt='eza --tree --level=2 --icons'
-command -v dust >/dev/null && alias du=dust
-command -v duf >/dev/null && alias df=duf
-
-alias gl='git pull --prune'
-alias gp='git push origin HEAD'
-alias gc='git commit'
-alias gca='git commit -a'
-alias gco='git checkout'
-alias gb='git branch'
-alias glog="git log --graph --pretty=format:'%Cred%h%Creset %an: %s - %Creset %C(yellow)%d%Creset %Cgreen(%cr)%Creset' --abbrev-commit --date=relative"
-alias gd='git diff --color | sed "s/^\([^-+ ]*\)[-+ ]/\1/" | less -r'
+source "$dotfiles_root/shell/aliases"
 
 command -v fd >/dev/null && dotfiles_default FZF_DEFAULT_COMMAND 'fd --type f --hidden --follow --exclude .git'
 command -v fd >/dev/null && dotfiles_default FZF_CTRL_T_COMMAND "$FZF_DEFAULT_COMMAND"

@@ -40,6 +40,173 @@ def fixture(home):
 
 
 class ShellParity(unittest.TestCase):
+    def test_git_sync_current_branch(self):
+        for shell in ("fish", "zsh"):
+            with self.subTest(shell=shell), tempfile.TemporaryDirectory() as temp:
+                home = Path(temp).resolve()
+                env = fixture(home)
+                env.update(GIT_CONFIG_NOSYSTEM="1", GIT_TERMINAL_PROMPT="0",
+                           GIT_AUTHOR_NAME="Alias Test", GIT_AUTHOR_EMAIL="alias@example.invalid",
+                           GIT_COMMITTER_NAME="Alias Test", GIT_COMMITTER_EMAIL="alias@example.invalid")
+
+                def git(*args):
+                    return subprocess.check_output(["git", *args], cwd=home, env=env,
+                                                   text=True, stderr=subprocess.PIPE).strip()
+
+                def run(command, check=True):
+                    return subprocess.run([shell, "-ic", command], cwd=home, env=env,
+                                          capture_output=True, text=True, check=check, timeout=15)
+
+                origin = home / "origin.git"
+                publish = home / "publish.git"
+                git("init", "-q", "--bare", str(origin))
+                git("init", "-q", "--bare", str(publish))
+                git("init", "-q", "-b", "topic/work")
+                git("commit", "--allow-empty", "-qm", "initial")
+                git("branch", "another-branch")
+                git("remote", "add", "origin", str(origin))
+                git("remote", "add", "publish", str(publish))
+                git("config", "push.default", "matching")
+                run("gp")
+                initial = git("rev-parse", "HEAD")
+                self.assertEqual(git("--git-dir=" + str(origin), "rev-parse", "topic/work"), initial)
+                self.assertEqual(git("--git-dir=" + str(origin), "for-each-ref", "--format=%(refname)"),
+                                 "refs/heads/topic/work")
+                self.assertEqual(git("rev-parse", "--abbrev-ref", "@{upstream}"), "origin/topic/work")
+
+                donor = str(home / "donor")
+                git("clone", "-q", "--branch", "topic/work", str(origin), donor)
+                git("-C", donor, "commit", "--allow-empty", "-qm", "remote change")
+                git("-C", donor, "push", "origin", "HEAD")
+                run("gl --ff-only")
+                pulled = git("rev-parse", "HEAD")
+                self.assertEqual(pulled, git("-C", donor, "rev-parse", "HEAD"))
+                self.assertNotEqual(pulled, initial)
+
+                git("config", "remote.pushDefault", "publish")
+                run("gp")
+                self.assertEqual(git("--git-dir=" + str(publish), "rev-parse", "topic/work"), pulled)
+                self.assertEqual(git("rev-parse", "--abbrev-ref", "@{upstream}"), "origin/topic/work")
+                git("config", "branch.topic/work.pushRemote", "origin")
+                git("commit", "--allow-empty", "-qm", "local change")
+                run("gp")
+                current = git("rev-parse", "HEAD")
+                self.assertEqual(git("--git-dir=" + str(origin), "rev-parse", "topic/work"), current)
+                self.assertEqual(git("--git-dir=" + str(publish), "rev-parse", "topic/work"), pulled)
+                run("gp publish")
+                self.assertEqual(git("--git-dir=" + str(publish), "rev-parse", "topic/work"), current)
+
+                git("--git-dir=" + str(origin), "update-ref", "refs/heads/base", pulled)
+                git("config", "branch.topic/work.merge", "refs/heads/base")
+                git("commit", "--allow-empty", "-qm", "same-name destination")
+                run("gp")
+                self.assertEqual(git("--git-dir=" + str(origin), "rev-parse", "topic/work"),
+                                 git("rev-parse", "HEAD"))
+                self.assertEqual(git("--git-dir=" + str(origin), "rev-parse", "base"), pulled)
+                git("switch", "--detach")
+                self.assertNotEqual(run("gp", check=False).returncode, 0)
+
+    def test_git_diff_patch_and_exit_status(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            env = fixture(home)
+            gd = Path(env["XDG_CONFIG_HOME"]) / "shell/bin/gd"
+            subprocess.run(["git", "init", "-q"], env=env, cwd=home, check=True)
+            path = "staged file"
+            (home / path).write_text("added line\n")
+            subprocess.run(["git", "add", "--", path], env=env, cwd=home, check=True)
+            args = ["--staged", "--", path]
+            patch = subprocess.check_output([gd, *args], env=env, cwd=home)
+            self.assertEqual(patch, subprocess.check_output(["git", "diff", *args], env=env, cwd=home))
+            subprocess.run(["git", "apply", "--reverse", "--check"], input=patch, env=env, cwd=home, check=True)
+            self.assertEqual(subprocess.run([gd, "--quiet", *args], env=env, cwd=home).returncode, 1)
+            self.assertEqual(subprocess.run([gd, "--quiet"], env=env, cwd=home).returncode, 0)
+
+    def test_branch_picker_requires_branches(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            env = fixture(home)
+            fco = Path(env["XDG_CONFIG_HOME"]) / "shell/bin/fco"
+            picker = home / ".local/bin/fzf"
+            picker.write_text('#!/bin/sh\ntouch "$HOME/picker-opened"\nexit 130\n')
+            picker.chmod(0o755)
+            env["PATH"] = str(picker.parent) + os.pathsep + env["PATH"]
+            outside = subprocess.run([fco], env=env, cwd=home, capture_output=True)
+            git = subprocess.run(["git", "for-each-ref"], env=env, cwd=home, capture_output=True)
+            self.assertNotEqual(git.returncode, 0)
+            self.assertEqual(outside.returncode, git.returncode)
+            subprocess.run(["git", "init", "-q"], env=env, cwd=home, check=True)
+            empty = subprocess.run([fco], env=env, cwd=home, capture_output=True)
+            self.assertEqual(empty.returncode, 1)
+            self.assertIn(b"no branches to select", empty.stderr)
+            self.assertFalse((home / "picker-opened").exists())
+
+    def test_file_and_disk_views(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            env = fixture(home)
+            data = b"one\x00\xff\r\nlast"
+            (home / "sample file").write_bytes(data)
+            for name in ("bat", "dust", "duf"):
+                stub = home / ".local/bin" / name
+                stub.write_text('#!/bin/sh\nprintf "%s\\n" "${0##*/}" "$@" >> "$HOME/viewers"\n')
+                stub.chmod(0o755)
+
+            cases = home / "view-cases"
+            cases.write_text("""
+                cat 'sample file' &&
+                du 'sample file' &&
+                df . &&
+                du -sh 'sample file' &&
+                df -h . &&
+                cat -n 'sample file' &&
+                cat < 'sample file' &&
+                cat 'sample file' > copy &&
+                cat 'sample file' | command cat > piped &&
+                du 'sample file' > blocks &&
+                df . > space
+            """)
+            master, slave = os.openpty()
+            try:
+                env["VIEW_TTY"] = os.ttyname(slave)
+                for shell in ("fish", "zsh"):
+                    with self.subTest(shell=shell):
+                        trace = home / "viewers"
+                        trace.write_text("")
+                        subprocess.run([shell, "-ic", 'source "$HOME/view-cases" < "$VIEW_TTY" > "$VIEW_TTY"'],
+                                       cwd=home, env=env, capture_output=True, check=True, timeout=15)
+                        self.assertEqual(trace.read_text().splitlines(),
+                                         ["bat", "--paging=never", "--style=plain", "--", "sample file",
+                                          "dust", "sample file", "duf", "."])
+                        self.assertEqual((home / "copy").read_bytes(), data)
+                        self.assertEqual((home / "piped").read_bytes(), data)
+                        self.assertIn("sample file", (home / "blocks").read_text())
+                        self.assertIn("Filesystem", (home / "space").read_text())
+            finally:
+                os.close(slave)
+                os.close(master)
+
+    def test_listing_hidden_entries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            env = fixture(home)
+            listing = home / "listing test"
+            listing.mkdir()
+            (listing / "visible").touch()
+            (listing / ".hidden-file").touch()
+            (listing / ".hidden-dir").mkdir()
+
+            for shell in ("fish", "zsh"):
+                for alias in ("ls", "ll", "la"):
+                    with self.subTest(shell=shell, alias=alias):
+                        result = subprocess.run([shell, "-ic", f"{alias} 'listing test'"],
+                                                env=env, cwd=home, text=True,
+                                                capture_output=True, check=True)
+                        self.assertIn("visible", result.stdout)
+                        for name in (".hidden-file", ".hidden-dir"):
+                            self.assertEqual(name in result.stdout, alias == "la", result.stdout)
+                        self.assertNotRegex(result.stdout, r"(?m)(?:^|\s)\.{1,2}/?$")
+
     def test_interactive_commands(self):
         with tempfile.TemporaryDirectory() as temp:
             home = Path(temp).resolve()
@@ -56,7 +223,11 @@ class ShellParity(unittest.TestCase):
             script = """
                 echo BEGIN
                 gl
+                gl --rebase
                 gp
+                gp origin
+                glog -1 -- 'file with spaces'
+                gd --staged README.md
                 mkcd 'directory with spaces' && pwd
                 proxy on 00080
                 proxy on 65535 >/dev/null 2>&1 || echo rejected
@@ -77,8 +248,13 @@ class ShellParity(unittest.TestCase):
                 result = subprocess.run([shell, "-ic", script], cwd=home, env=env,
                                         text=True, capture_output=True, check=True)
                 output = result.stdout.split("BEGIN\n", 1)[1]
-                self.assertIn("<pull> <--prune>", output)
-                self.assertIn("<push> <origin> <HEAD>", output)
+                self.assertIn("<pull> \n", output)
+                self.assertIn("<pull> <--rebase>", output)
+                self.assertIn("<-c> <push.default=current> <-c> <push.autoSetupRemote=true> <push> \n", output)
+                self.assertIn("<-c> <push.default=current> <-c> <push.autoSetupRemote=true> <push> <origin>", output)
+                self.assertIn("<log> <--graph> <--pretty=format:%Cred%h%Creset %an: %s", output)
+                self.assertIn("<--date=relative> <-1> <--> <file with spaces>", output)
+                self.assertIn("<diff> <--staged> <README.md>", output)
                 self.assertIn(str(home / "directory with spaces"), output)
                 self.assertEqual(output.count("SOCKS5: socks5://127.0.0.1:81\n"), 2)
                 self.assertIn("rejected\n", output)

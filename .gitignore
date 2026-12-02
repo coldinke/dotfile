@@ -86,9 +86,12 @@ kitty/themes/catppuccin/*
 !shell/
 shell/*
 !shell/common
+!shell/aliases
 !shell/proxy
 !shell/bin/
 shell/bin/*
+!shell/bin/dotfiles-view
+!shell/bin/gd
 !shell/bin/fe
 !shell/bin/fco
 !shell/bin/tssh

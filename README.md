@@ -23,18 +23,32 @@ Start a new login session for the account change. Reload Ghostty and open a new 
 
 ### Shared shell experience
 
-Fish and Zsh source `shell/common` and put `shell/bin` on PATH. Add shared aliases and tool defaults there. Use shell-specific files for native initialization and functions that change the current shell.
+Fish and Zsh source `shell/common` and put `shell/bin` on PATH. Define shared aliases in `shell/aliases` via `dotfiles_alias`, and tool defaults in `shell/common`. Use shell-specific files for native initialization and functions that change the current shell.
 
 | Operation | In either shell |
 |---|---|
 | Prompt and navigation | Current directory on the left, Git branch on the right. Use `..`, `mkcd DIR`, or zoxide's `z`. |
 | Search | Ctrl+R searches Atuin history. With fzf, Ctrl+T inserts files and Alt+C changes directory. `fe` opens a file and `fco` switches branches. |
-| Git and files | `gl`, `gp`, `gc`, `gca`, `gco`, `gb`, `gd`, `glog`; the same bat, eza, dust and duf aliases. |
+| Files | `ll` shows visible entries in long format. `la` includes hidden entries, excluding `.` and `..`. `lt` shows a two-level tree. |
+| Git | `gl` pulls. `gp` pushes the current branch to the same name on the selected remote. `gd` shows changes and `glog` shows history. |
+| Local requests | `lcurl URL` bypasses the proxy for localhost, 127.0.0.1, and ::1. |
 | Remote sessions | `tssh HOST [SESSION]` attaches to tmux. `EDITOR` is vim locally and nvim over SSH when available. |
 | Proxy | `proxy on PORT [SOCKS_PORT]`, `proxy off`, `proxy help`. The default SOCKS5 port is HTTP port + 1. |
 | Development tools | Both configure Homebrew, Go, Cargo, OrbStack, Android, pnpm, pyenv and Homebrew Miniconda when available. |
 
 Install the same optional tools on each machine for matching capabilities. Without Atuin, Ctrl+R uses fzf if available. The shells retain their own syntax, completions and plugin systems. SDKMAN's native `sdk` function is loaded by Zsh. Machine-local overrides load last and can customize these defaults.
+
+`gl` runs `git pull` and accepts options such as `--rebase`. `gp` runs
+`git -c push.default=current -c push.autoSetupRemote=true push`, using Git's
+configured push remote (usually origin) and establishing tracking on first push.
+`gp origin` selects origin explicitly. Explicit push refspecs in arguments or
+remote configuration take precedence. Use `git commit`, `git branch`, `git switch`,
+and `pyenv` directly.
+
+`cat FILE`, `du DIR`, and `df .` use bat, dust, and duf for terminal views.
+Options, redirected output, or missing viewers select the system command.
+`cat` also uses the system command for piped or redirected input. Call the
+viewer directly for its own options. `gd` preserves Git's patch format and exit status.
 
 ### Verify a machine
 

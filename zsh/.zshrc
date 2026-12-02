@@ -56,8 +56,11 @@ dotfiles_path() {
 dotfiles_default() {
     (( ${+parameters[$1]} )) || export "$1=$2"
 }
+dotfiles_alias() {
+    alias -- "$1=$2"
+}
 source "$dotfiles_root/shell/common"
-unfunction dotfiles_path dotfiles_default
+unfunction dotfiles_path dotfiles_default dotfiles_alias
 unset dotfiles_root
 
 # Fuzzy finder (Ctrl+T files, Alt+C dirs), structured history (Ctrl+R), and smart jump (z)
