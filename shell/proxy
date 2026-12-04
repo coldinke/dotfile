@@ -1,25 +1,85 @@
 #!/bin/sh
-# "on" emits the two validated URLs for the calling shell to export.
-usage='Usage: proxy | proxy on PORT [SOCKS_PORT] | proxy off'
+# Shared proxy port resolver and status renderer for Fish and Zsh wrappers.
+set -eu
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    c_title='\033[1;34m'; c_ok='\033[32m'; c_warn='\033[33m'
+    c_err='\033[31m'; c_off='\033[90m'; c_val='\033[36m'; c_rst='\033[0m'
+else
+    c_title=''; c_ok=''; c_warn=''; c_err=''; c_off=''; c_val=''; c_rst=''
+fi
+
+usage="Usage:
+  proxy                      show current proxy status
+  proxy on PORT [SOCKS_PORT] enable proxy (HTTP=PORT, SOCKS5 defaults to PORT+1)
+  proxy off                  disable proxy"
+
 port_number() {
-    case "$1" in ''|*[!0-9]*) return 1 ;; esac
+    case "${1:-}" in ''|*[!0-9]*) return 1 ;; esac
     number=$(printf '%s' "$1" | sed 's/^0*//')
     [ -n "$number" ] && [ "${#number}" -le 5 ] && [ "$number" -le 65535 ] || return 1
     printf '%s\n' "$number"
 }
-case "${1:-}" in
-    on)
-        if [ "$#" -lt 2 ] || [ "$#" -gt 3 ] || ! http=$(port_number "$2"); then
-            echo "$usage" >&2
+
+print_status() {
+    case "${1:-}" in
+        enabled)
+            printf "%b[OK]%b Proxy enabled (HTTP: %s, SOCKS5: %s)\n" \
+                "$c_ok" "$c_rst" "${http_proxy#http://}" "${all_proxy#socks5://}"
+            ;;
+        disabled)
+            printf "%b[OK]%b Proxy disabled\n" "$c_ok" "$c_rst"
+            ;;
+    esac
+
+    count=0
+    if [ -n "${http_proxy:-}" ]; then count=$((count + 1)); h_val="$http_proxy"; h_col="$c_val"; else h_val="(not set)"; h_col="$c_off"; fi
+    if [ -n "${https_proxy:-}" ]; then count=$((count + 1)); s_val="$https_proxy"; s_col="$c_val"; else s_val="(not set)"; s_col="$c_off"; fi
+    if [ -n "${all_proxy:-}" ]; then count=$((count + 1)); a_val="$all_proxy"; a_col="$c_val"; else a_val="(not set)"; a_col="$c_off"; fi
+
+    if [ "$count" -eq 3 ]; then
+        state="ON"; st_col="$c_ok"
+    elif [ "$count" -gt 0 ]; then
+        state="PARTIAL"; st_col="$c_warn"
+    else
+        state="OFF"; st_col="$c_off"
+    fi
+
+    printf "%bProxy%b: %b%s%b (%d/3)\n" "$c_title" "$c_rst" "$st_col" "$state" "$c_rst" "$count"
+    printf "  %-8s %b%s%b\n" "http:" "$h_col" "$h_val" "$c_rst"
+    printf "  %-8s %b%s%b\n" "https:" "$s_col" "$s_val" "$c_rst"
+    printf "  %-8s %b%s%b\n" "socks5:" "$a_col" "$a_val" "$c_rst"
+}
+
+case "${1:-status}" in
+    resolve)
+        shift
+        if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || ! http=$(port_number "$1"); then
+            printf "%b[ERR]%b Invalid or missing HTTP port\n%s\n" "$c_err" "$c_rst" "$usage" >&2
             exit 2
         fi
-        socks=$(port_number "${3-$((http + 1))}") || {
-            echo 'SOCKS_PORT must be between 1 and 65535' >&2
-            exit 2
-        }
+        if [ "$#" -eq 2 ]; then
+            socks=$(port_number "$2") || {
+                printf "%b[ERR]%b Invalid SOCKS5 port: %s (1-65535)\n" "$c_err" "$c_rst" "$2" >&2
+                exit 2
+            }
+        else
+            if [ "$http" -ge 65535 ]; then
+                printf "%b[ERR]%b Default SOCKS5 port (PORT+1) exceeds 65535; pass explicit SOCKS_PORT\n" "$c_err" "$c_rst" >&2
+                exit 2
+            fi
+            socks=$((http + 1))
+        fi
         printf 'http://127.0.0.1:%s\nsocks5://127.0.0.1:%s\n' "$http" "$socks"
         ;;
-    '') printf 'HTTP: %s\nHTTPS: %s\nSOCKS5: %s\n' "${http_proxy:-(not set)}" "${https_proxy:-(not set)}" "${all_proxy:-(not set)}" ;;
-    help) echo "$usage" ;;
-    *) echo "$usage" >&2; exit 2 ;;
+    status)
+        print_status "${2:-}"
+        ;;
+    help|--help|-h)
+        printf '%s\n' "$usage"
+        ;;
+    *)
+        printf "%b[ERR]%b Unknown argument: %s\n%s\n" "$c_err" "$c_rst" "$1" "$usage" >&2
+        exit 2
+        ;;
 esac
