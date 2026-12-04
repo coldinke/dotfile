@@ -51,14 +51,14 @@ class TerminalParity(unittest.TestCase):
 
         run("new-session", "-d", "-x", "120", "-y", "32", "-c", str(work), env["SHELL"], "-il")
         try:
-            wait_for(lambda: "work >" in pane(), "prompt")
+            wait_for(lambda: "~/work" in pane() and "❯" in pane(), "prompt")
             text("printf '%s' ")
             keys("C-t")
             wait_for(lambda: "needle file.txt" in pane(), "file picker")
             text("needle file")
             time.sleep(0.25)  # Allow the fuzzy matcher to update the selected row.
             keys("Enter")
-            wait_for(lambda: "work > printf" in pane() and "needle" in pane(), "file inserted")
+            wait_for(lambda: "❯ printf" in pane() and "needle" in pane(), "file inserted")
             text(" > selected.txt")
             keys("Enter")
             selected = work / "selected.txt"
@@ -70,7 +70,7 @@ class TerminalParity(unittest.TestCase):
             text("needle-dir")
             time.sleep(0.25)
             keys("Enter")
-            wait_for(lambda: "needle-dir >" in pane(), "directory changed")
+            wait_for(lambda: "~/work/needle-dir" in pane(), "directory changed")
 
             marker = "parity-history-702019"
             text("echo " + marker)

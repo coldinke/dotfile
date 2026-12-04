@@ -1,89 +1,35 @@
-# Amazon Q pre block. Keep at the top of this file.
-[[ -f "${HOME}/Library/Application Support/amazon-q/shell/zshrc.pre.zsh" ]] && builtin source "${HOME}/Library/Application Support/amazon-q/shell/zshrc.pre.zsh"
-
-# Cross-platform PATH setup (Apple Silicon macOS / Intel macOS / Linux)
-if [[ -d /opt/homebrew/bin ]]; then
-    export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
-fi
-export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
-
 export ZSH_HOME="${ZDOTDIR:-$HOME/.config/zsh}"
-if [[ -d /Applications/Ghostty.app/Contents/Resources/terminfo ]]; then
-    if [[ :${TERMINFO_DIRS:-}: != *:/Applications/Ghostty.app/Contents/Resources/terminfo:* ]]; then
-        export TERMINFO_DIRS="/Applications/Ghostty.app/Contents/Resources/terminfo:${TERMINFO_DIRS:-}"
-    fi
-fi
-export ZSH="$ZSH_HOME/.oh-my-zsh"
-export ZSH_CUSTOM="$ZSH_HOME/custom"
-
-ZSH_THEME="robbyrussell"
-CASE_SENSITIVE="true"
-DISABLE_MAGIC_FUNCTIONS="true"
-
-ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
-mkdir -p "$ZSH_CACHE_DIR"
-ZSH_COMPDUMP="$ZSH_CACHE_DIR/.zcompdump"
-
-plugins=(
-    git
-    zsh-autosuggestions
-    zsh-syntax-highlighting
-)
-
-if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
-    zstyle ':omz:update' mode disabled
-    source "$ZSH/oh-my-zsh.sh"
-fi
 
 source "$ZSH_HOME/functions.zsh"
-bindkey -e
-setopt prompt_subst
-dotfiles_git_prompt() {
-    local branch
-    branch=$(command git symbolic-ref --quiet --short HEAD 2>/dev/null) || return
-    printf '%%F{magenta}(%s)%%f' "${branch//\%/%%}"
+
+# Pure-style two-line ❯ prompt (mirrors pure-fish/pure without external theme overhead)
+autoload -Uz add-zsh-hook
+typeset -g _dotfiles_fresh_prompt=1
+_dotfiles_prompt_precmd() {
+    local branch dirty="" git_info="" ssh_info=""
+    if branch=$(command git symbolic-ref --quiet --short HEAD 2>/dev/null || command git rev-parse --short HEAD 2>/dev/null); then
+        command git diff --no-ext-diff --quiet --exit-code 2>/dev/null \
+            && command git diff --no-ext-diff --cached --quiet --exit-code 2>/dev/null \
+            || dirty="*"
+        git_info=" %F{242}${branch//\%/%%}${dirty}%f"
+    fi
+    [[ -n "${SSH_CONNECTION:-}" ]] && ssh_info="%F{242}%n@%m%f "
+    if (( _dotfiles_fresh_prompt )); then
+        _dotfiles_fresh_prompt=0
+    else
+        print -rP -- ""
+    fi
+    print -rP -- "${ssh_info}%F{blue}%~%f${git_info}"
 }
-PROMPT='%F{green}%1~%f > '
-RPROMPT='$(dotfiles_git_prompt)'
+add-zsh-hook precmd _dotfiles_prompt_precmd
+PROMPT='%(?.%F{magenta}.%F{red})❯%f '
+RPROMPT=''
 
-# Load the same command defaults as Fish, after optional plugin aliases.
-dotfiles_root=${ZSH_HOME:h}
-dotfiles_path() {
-    [[ -d "$1" ]] || return 0
-    typeset -gU path
-    path=("$1" "${path[@]}")
-}
-dotfiles_default() {
-    (( ${+parameters[$1]} )) || export "$1=$2"
-}
-dotfiles_alias() {
-    alias -- "$1=$2"
-}
-source "$dotfiles_root/shell/common"
-unfunction dotfiles_path dotfiles_default dotfiles_alias
-unset dotfiles_root
+# Modular pipeline: 20-env -> 30-path -> 35-shared -> 40-tools -> 50-* (private overlay)
+for _zsh_snippet in "$ZSH_HOME"/conf.d/*.zsh(N); do
+    source "$_zsh_snippet"
+done
+unset _zsh_snippet
 
-# Fuzzy finder (Ctrl+T files, Alt+C dirs), structured history (Ctrl+R), and smart jump (z)
-# Order matters: load fzf first so Atuin overrides Ctrl+R when present; falls back to fzf Ctrl+R otherwise.
-if command -v fzf >/dev/null 2>&1; then
-    source <(fzf --zsh)
-fi
-command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh --disable-up-arrow)"
-command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
-
-if command -v pyenv >/dev/null 2>&1; then
-    eval "$(pyenv init - zsh)"
-fi
-if [[ -f /opt/homebrew/Caskroom/miniconda/base/etc/profile.d/conda.sh ]]; then
-    source /opt/homebrew/Caskroom/miniconda/base/etc/profile.d/conda.sh
-fi
-
-# SDKMAN initialization
-export SDKMAN_DIR="${SDKMAN_DIR:-$HOME/.sdkman}"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
-
-# Local tool environments (uv / cargo / rustup)
-[[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
-
-# Machine-local & work overrides (ignored by Git)
+# Transitional fallback until zsh/local.zsh is migrated to zsh/conf.d/ or op
 [[ -f "$ZSH_HOME/local.zsh" ]] && source "$ZSH_HOME/local.zsh"

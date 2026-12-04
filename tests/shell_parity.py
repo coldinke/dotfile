@@ -272,18 +272,20 @@ class ShellParity(unittest.TestCase):
                 outputs.append(output)
             self.assertEqual(*outputs)
 
-    def test_local_overrides_load_last(self):
+    def test_modular_dropins_override_defaults(self):
         with tempfile.TemporaryDirectory() as temp:
             home = Path(temp).resolve()
             env = fixture(home)
             config = Path(env["XDG_CONFIG_HOME"])
-            (config / "zsh/local.zsh").write_text("export EDITOR=local-editor\n")
-            (config / "fish/local.fish").write_text("set -gx EDITOR local-editor\n")
+            (config / "zsh/conf.d").mkdir(parents=True, exist_ok=True)
+            (config / "fish/conf.d").mkdir(parents=True, exist_ok=True)
+            (config / "zsh/conf.d/90-custom.zsh").write_text("export EDITOR=custom-editor\n")
+            (config / "fish/conf.d/90-custom.fish").write_text("set -gx EDITOR custom-editor\n")
             for shell in ("zsh", "fish"):
                 with self.subTest(shell=shell):
                     result = subprocess.run([shell, "-ic", 'echo "$EDITOR"'], env=env, cwd=home,
                                             text=True, capture_output=True, check=True)
-                    self.assertEqual(result.stdout.strip(), "local-editor")
+                    self.assertEqual(result.stdout.strip(), "custom-editor")
 
     @unittest.skipUnless(shutil.which("fzf") and shutil.which("atuin"),
                          "install fzf and Atuin to verify live key bindings")
@@ -297,8 +299,8 @@ class ShellParity(unittest.TestCase):
                 (home / path).mkdir(parents=True)
             subprocess.run(["git", "init", "-q", "-b", "par%ity"], cwd=home, check=True)
             inspect = {
-                "zsh": """bindkey '^R'; bindkey '^T'; bindkey '^[c'; print -P "$PROMPT"; print -P "$RPROMPT" """,
-                "fish": "bind ctrl-r; bind ctrl-t; bind alt-c; fish_prompt; echo; fish_right_prompt; echo",
+                "zsh": """bindkey '^R'; bindkey '^T'; bindkey '^[c'; _dotfiles_prompt_precmd; print -P "$PROMPT"; echo""",
+                "fish": "bind ctrl-r; bind ctrl-t; bind alt-c; fish_prompt; echo",
             }
             for shell, command in inspect.items():
                 with self.subTest(shell=shell):
@@ -309,8 +311,8 @@ class ShellParity(unittest.TestCase):
                     keys = ("^R", "^T", "^[c") if shell == "zsh" else ("ctrl-r", "ctrl-t", "alt-c")
                     for key, widget in zip(keys, ("atuin", "fzf-file-widget", "fzf-cd-widget")):
                         self.assertTrue(any(key in line and widget in line for line in output.splitlines()), output)
-                    self.assertIn("~ > ", output)
-                    self.assertIn("(par%ity)", output)
+                    self.assertIn("~ par%ity", output)
+                    self.assertIn("❯ ", output)
                     self.assertIn("nvim" if shutil.which("nvim") else "vim", output.splitlines())
                     for path in paths:
                         self.assertIn(str(home / path), output)

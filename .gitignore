@@ -18,14 +18,20 @@ git/*
 vim/*
 !vim/vimrc
 
-# 3. Zsh (ZDOTDIR=~/.config/zsh; .oh-my-zsh/, history, zcompdump, and local.zsh remain ignored)
+# 3. Zsh (ZDOTDIR=~/.config/zsh; private conf.d/50-*, plugins/, history, and zcompdump remain ignored)
 !zsh/
 zsh/*
 !zsh/.zshrc
 !zsh/.zprofile
 !zsh/functions.zsh
+!zsh/conf.d/
+zsh/conf.d/*
+!zsh/conf.d/20-env.zsh
+!zsh/conf.d/30-path.zsh
+!zsh/conf.d/35-shared.zsh
+!zsh/conf.d/40-tools.zsh
 
-# 4. Fish (company conf.d, private server functions, fish_variables, and Fisher plugins remain ignored)
+# 4. Fish (private conf.d/50-*, private functions, fish_variables, and Fisher plugins remain ignored)
 !fish/
 fish/*
 !fish/config.fish
@@ -34,8 +40,8 @@ fish/*
 fish/conf.d/*
 !fish/conf.d/20-env.fish
 !fish/conf.d/30-path.fish
-!fish/conf.d/40-tools.fish
 !fish/conf.d/35-shared.fish
+!fish/conf.d/40-tools.fish
 !fish/functions/
 fish/functions/*
 !fish/functions/proxy.fish
