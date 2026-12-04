@@ -212,7 +212,7 @@ class ShellParity(unittest.TestCase):
             home = Path(temp).resolve()
             env = fixture(home)
             bin_dir = home / ".local/bin"
-            for name in ("git", "ssh", "test-editor"):
+            for name in ("git", "ssh", "ghostty", "test-editor"):
                 stub = bin_dir / name
                 stub.write_text('#!/bin/sh\nprintf "<%s> " "$@"\nprintf "\\n"\n')
                 stub.chmod(0o755)
@@ -242,6 +242,7 @@ class ShellParity(unittest.TestCase):
                 export PICK=refs/heads/topic
                 fco
                 tssh local-test 'project one'
+                env TERM=xterm-ghostty tssh ghost-host
             """
             outputs = []
             for shell in ("zsh", "fish"):
@@ -267,6 +268,7 @@ class ShellParity(unittest.TestCase):
                 self.assertIn("<--> <file with spaces>", output)
                 self.assertIn("<switch> <--> <topic>", output)
                 self.assertIn("<tmux new-session -A -s 'project one'>", output)
+                self.assertIn("<+ssh> <--> <-t> <--> <ghost-host> <tmux new-session -A -s 'main'>", output)
                 outputs.append(output)
             self.assertEqual(*outputs)
 

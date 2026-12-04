@@ -1,5 +1,6 @@
 # Shell integration
 shell-integration = detect
+shell-integration-features = ssh-terminfo,ssh-env,sudo
 
 # Theme
 theme = Zenwritten Dark

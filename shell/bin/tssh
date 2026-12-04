@@ -6,4 +6,7 @@ fi
 session=${2:-main}
 # Pass one quoted session name through the remote login shell.
 quoted=$(printf '%s' "$session" | sed "s/'/'\\\\''/g")
+if [ "${TERM:-}" = "xterm-ghostty" ] && command -v ghostty >/dev/null 2>&1; then
+    exec ghostty +ssh -- -t -- "$1" "tmux new-session -A -s '$quoted'"
+fi
 exec ssh -t -- "$1" "tmux new-session -A -s '$quoted'"
