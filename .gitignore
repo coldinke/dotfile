@@ -4,16 +4,17 @@
 
 # Repository metadata & bootstrap entrypoint
 !.gitignore
+!AGENTS.md
 !README.md
 !init.sh
 
-# 1. Git (shared XDG base config & global ignore; local/work overrides live in ~/.gitconfig)
+# 1. Git (shared XDG base config & global ignore; work/private profiles use ~/.gitconfig includeIf)
 !git/
 git/*
 !git/config
 !git/ignore
 
-# 2. Vim (Vim 9.1+ native XDG vimrc; local.vim remains ignored)
+# 2. Vim (Vim 9.1+ native XDG vimrc; plugged/ and runtime state remain ignored)
 !vim/
 vim/*
 !vim/vimrc
@@ -46,12 +47,12 @@ fish/conf.d/*
 fish/functions/*
 !fish/functions/proxy.fish
 
-# 5. Ghostty (local override file ~/.config/ghostty/local remains ignored)
+# 5. Ghostty (generated selected-shell file remains ignored)
 !ghostty/
 ghostty/*
 !ghostty/config
 
-# 6. Tmux (plugins/, resurrect/, and local.conf remain ignored)
+# 6. Tmux (plugins/, resurrect/, and generated selected-shell.conf remain ignored)
 !tmux/
 tmux/*
 !tmux/tmux.conf
@@ -88,7 +89,7 @@ kitty/themes/*
 kitty/themes/catppuccin/*
 !kitty/themes/catppuccin/*.conf
 
-# Shared Fish/Zsh defaults and user commands
+# Shared Fish/Zsh defaults, aliases, and user commands
 !shell/
 shell/*
 !shell/common
@@ -97,9 +98,9 @@ shell/*
 !shell/bin/
 shell/bin/*
 !shell/bin/dotfiles-view
-!shell/bin/gd
 !shell/bin/fe
 !shell/bin/fco
+!shell/bin/gd
 !shell/bin/tssh
 
 !tests/

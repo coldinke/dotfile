@@ -48,6 +48,5 @@ quick-terminal-animation-duration = 0.15
 #keybind = super+ctrl+k=resize_split:up,20
 #keybind = super+ctrl+l=resize_split:right,20
 
-# Optional machine-local overrides (e.g. per-display font-size; ignored by Git, skipped if absent)
+# Machine-selected login shell (written by init.sh; ignored by Git, skipped if absent)
 config-file = ?selected-shell
-config-file = ?local

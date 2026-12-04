@@ -99,7 +99,7 @@ for legacy in .zshrc .zprofile .vimrc; do
 done
 
 if [[ -n "$shell_path" ]]; then
-  # Keep generated preferences separate from user-maintained local overrides.
+  # Write generated shell selections to dedicated untracked files.
   tmux_pref=$(mktemp "$CONFIG_DIR/tmux/.shell.XXXXXX")
   ghostty_pref=$(mktemp "$CONFIG_DIR/ghostty/.shell.XXXXXX")
   trap 'rm -f "$tmux_pref" "$ghostty_pref"' EXIT
